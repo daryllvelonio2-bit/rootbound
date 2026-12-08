@@ -1,0 +1,56 @@
+[package]
+name = "rootbound"
+version = "0.1.0"
+edition = "2024"
+authors = ["Daryll <daryllvelonio2@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/daryllvelonio2-bit/rootbound"
+description = "A photoreal-leaning 3D survival and crafting game built in Rust with Bevy."
+
+[lib]
+name = "rootbound"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rootbound"
+path = "src/main.rs"
+
+[features]
+default = []
+
+[dependencies]
+# default-features = false omits the platform/windowing stack. Explicitly enable
+# the minimal set for a Linux window with text rendering and multithreading:
+# - bevy_winit: window/event backend (required for any window)
+# - x11: X11 windowing support
+# - wayland: Wayland windowing support
+# - default_font: built-in font for text rendering (no external font files)
+# - multi_threaded: parallel task pools (CPU smoothness on 4c/8t)
+# - std: standard library support (required for most Bevy functionality)
+# - default_app: provides DefaultPlugins, MinimalPlugins, and core app types
+bevy = { version = "0.20.1", default-features = false, features = ["3d", "ui", "bevy_winit", "x11", "wayland", "default_font", "multi_threaded", "std", "default_app"] }
+
+# --- Dev loop: optimised for compile speed, not frame rate -------------------
+# No debug info to write and no split-object linking work: an edit + relink
+# costs a fraction of the default `unoptimized + debuginfo` build.
+#
+# When you want a playable dev build, use `cargo run --profile dev-opt`.
+[profile.dev]
+opt-level = 0
+debug = "line-tables-only"
+incremental = true
+split-debuginfo = "unpacked"
+
+[profile.dev-opt]
+inherits = "dev"
+opt-level = 1
+
+[profile.dev-opt.package."*"]
+opt-level = 3
+
+# --- Release: unchanged, this is the shipping build --------------------------
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

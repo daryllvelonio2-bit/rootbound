@@ -1,0 +1,13 @@
+/target
+assets/downloaded/
+saves/
+
+# Editor / OS cruft
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+*.bak
