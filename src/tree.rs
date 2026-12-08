@@ -11,9 +11,10 @@
 
 use bevy::asset::{Assets, Handle, RenderAssetUsages};
 use bevy::ecs::prelude::Commands;
+use bevy::mesh::Mesh3d;
 use bevy::mesh::{Indices, Mesh};
-use bevy::pbr::{Mesh3d, MeshMaterial3d, StandardMaterial};
-use bevy::prelude::{Quat, Sphere, Transform, Vec2, Vec3};
+use bevy::pbr::{MeshMaterial3d, StandardMaterial};
+use bevy::prelude::{Quat, Sphere, Transform, Vec3};
 use bevy::render::render_resource::PrimitiveTopology;
 
 /// Tiny deterministic LCG: avoids pulling in the `rand` crate for what is

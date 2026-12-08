@@ -19,16 +19,16 @@
 use bevy::anti_alias::smaa::{Smaa, SmaaPreset};
 use bevy::app::{App, Plugin, Startup, Update};
 use bevy::camera::{Camera3d, Hdr, PerspectiveProjection, Projection};
-use bevy::ecs::prelude::{Commands, Query, Res, ResMut, With};
+use bevy::ecs::prelude::{Commands, Query, Res, ResMut, With, Without};
+use bevy::ecs::schedule::IntoScheduleConfigs;
 use bevy::input::ButtonInput;
 use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll, MouseButton};
+use bevy::light::DirectionalLightShadowMap;
 use bevy::pbr::{
     DistanceFog, FogFalloff, ScreenSpaceAmbientOcclusion, ScreenSpaceAmbientOcclusionQualityLevel,
 };
 use bevy::post_process::bloom::Bloom;
-use bevy::prelude::{
-    Color, DirectionalLight, DirectionalLightShadowMap, GlobalAmbientLight, Transform, Vec2, Vec3,
-};
+use bevy::prelude::{Color, DirectionalLight, GlobalAmbientLight, Transform, Vec2, Vec3};
 use bevy::render::view::{Msaa, Tonemapping};
 
 use crate::player::Player;
