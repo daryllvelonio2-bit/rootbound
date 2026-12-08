@@ -1,0 +1,54 @@
+name: Release Build
+
+# Builds the shippable `rootbound` binary on a GitHub runner and uploads it as
+# a downloadable artifact, so the game can be built without compiling Bevy
+# locally (the local target dir for a Bevy 3D build is several GB).
+#
+# Trigger it manually from the Actions tab ("Run workflow"), or by pushing a
+# v* tag. Nothing here changes what CI (ci.yml) verifies: that stays the only
+# place formatting, linting and tests are checked.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # wgpu needs pkg-config; winit needs the Wayland/X11 headers; the ALSA
+      # header is required by Bevy's audio backend even when unused.
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev libudev-dev pkg-config \
+            libwayland-dev libxkbcommon-dev libx11-dev
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cargo cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release binary
+        run: cargo build --locked --release --bin rootbound
+
+      - name: Stage binary
+        run: |
+          mkdir -p dist
+          cp target/release/rootbound dist/
+          strip dist/rootbound
+          ls -lh dist/
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: rootbound-linux-x86_64
+          path: dist/rootbound
+          if-no-files-found: error
