@@ -234,7 +234,8 @@ mod tests {
         let image = bark_normal();
         let data = image.data.as_ref().expect("normal map data");
 
-        for pixel in data.chunks_exact(4) {
+        let (pixels, _remainder) = data.as_chunks::<4>();
+        for pixel in pixels {
             let z = pixel[2] as f32 / 255.0 * 2.0 - 1.0;
             assert!(z >= 0.0, "normal map Z must never point backwards");
         }

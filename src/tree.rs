@@ -45,21 +45,22 @@ struct MeshBuilder {
     indices: Vec<u32>,
 }
 
+/// Ring and length resolution for a tube, grouped so the builder call stays
+/// readable (and under clippy's argument-count lint).
+struct TubeStyle {
+    radial: usize,
+    segments: usize,
+    uv_repeat: f32,
+}
+
 impl MeshBuilder {
     /// Appends a tapered tube between `start` and `end`.
     ///
     /// Normals are the radial direction of each ring, which is exact for a
     /// tube and avoids relying on index winding for shading.
-    fn push_tube(
-        &mut self,
-        start: Vec3,
-        end: Vec3,
-        radius_start: f32,
-        radius_end: f32,
-        radial: usize,
-        segments: usize,
-        uv_repeat: f32,
-    ) {
+    fn push_tube(&mut self, start: Vec3, end: Vec3, radii: [f32; 2], style: TubeStyle) {
+        let (radius_start, radius_end) = (radii[0], radii[1]);
+        let (radial, segments, uv_repeat) = (style.radial, style.segments, style.uv_repeat);
         let Some(axis) = (end - start).try_normalize() else {
             return;
         };
@@ -131,7 +132,16 @@ fn generate(seed: u32) -> (Mesh, Vec<CanopyBlob>) {
     let trunk_top = Vec3::new(lean.x, height, lean.z);
 
     // Trunk: thick at the base, tapering, with a slight lean.
-    builder.push_tube(Vec3::ZERO, trunk_top, 0.30, 0.13, 12, 6, height * 0.5);
+    builder.push_tube(
+        Vec3::ZERO,
+        trunk_top,
+        [0.30, 0.13],
+        TubeStyle {
+            radial: 12,
+            segments: 6,
+            uv_repeat: height * 0.5,
+        },
+    );
 
     // Main branches fanning out of the upper trunk.
     let branch_count = 6;
@@ -147,7 +157,16 @@ fn generate(seed: u32) -> (Mesh, Vec<CanopyBlob>) {
         let rise = rng.range(1.1, 2.1);
         let tip = origin + Vec3::new(cos * reach, rise, sin * reach);
 
-        builder.push_tube(origin, tip, 0.11, 0.035, 6, 3, 1.6);
+        builder.push_tube(
+            origin,
+            tip,
+            [0.11, 0.035],
+            TubeStyle {
+                radial: 6,
+                segments: 3,
+                uv_repeat: 1.6,
+            },
+        );
     }
 
     // Canopy: overlapping ellipsoids around the crown, deliberately uneven so
