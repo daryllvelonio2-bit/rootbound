@@ -135,7 +135,7 @@ fn orbit_camera(
 fn follow_player(
     rig: Res<CameraRig>,
     player: Query<&Transform, (With<Player>, Without<Camera3d>)>,
-    camera: Query<&mut Transform, With<Camera3d>>,
+    mut camera: Query<&mut Transform, With<Camera3d>>,
 ) {
     let Ok(player_transform) = player.single() else {
         return;
