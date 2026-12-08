@@ -19,16 +19,24 @@ path = "src/main.rs"
 default = []
 
 [dependencies]
-# default-features = false omits the platform/windowing stack. Explicitly enable
-# the minimal set for a Linux window with text rendering and multithreading:
-# - bevy_winit: window/event backend (required for any window)
-# - x11: X11 windowing support
-# - wayland: Wayland windowing support
-# - default_font: built-in font for text rendering (no external font files)
-# - multi_threaded: parallel task pools (CPU smoothness on 4c/8t)
-# - std: standard library support (required for most Bevy functionality)
-# - default_app: provides DefaultPlugins, MinimalPlugins, and core app types
-bevy = { version = "0.20.1", default-features = false, features = ["3d", "ui", "bevy_winit", "x11", "wayland", "default_font", "multi_threaded", "std", "default_app"] }
+# `default-features = false` still yields a complete 3D stack, because the `3d`
+# feature pulls in `default_app` (DefaultPlugins/MinimalPlugins),
+# `default_platform` (winit, x11, wayland, default_font, multi_threaded, std),
+# `3d_bevy_render` (bevy_pbr, bevy_post_process, bevy_anti_alias) and `3d_api`
+# (bevy_light, hdr, ktx2, smaa_luts, tonemapping_luts) - i.e. the window, bloom,
+# SMAA and HDR tonemapping all come for free with "3d".
+#
+# `bluenoise_texture` is the one piece NOT included by `3d`: the screen-space
+# ambient occlusion pass samples a blue-noise texture, so without it SSAO has
+# no noise source.
+#
+# Deliberately absent: TAA, SSR, ray tracing. They need motion vectors or extra
+# passes that an integrated GPU cannot afford at 720p.
+bevy = { version = "0.20.1", default-features = false, features = [
+    "3d",
+    "ui",
+    "bluenoise_texture",
+] }
 
 # --- Dev loop: optimised for compile speed, not frame rate -------------------
 # No debug info to write and no split-object linking work: an edit + relink

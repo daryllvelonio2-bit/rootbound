@@ -4,11 +4,15 @@
 //! included in `headless_app()`, so tests step the simulation without a
 //! display or GPU.
 
+pub mod camera;
 pub mod perf;
 pub mod player;
 pub mod render;
+pub mod rig;
 pub mod sim;
 pub mod state;
+pub mod texture;
+pub mod tree;
 
 use bevy::app::{App, Plugin};
 use bevy::input::ButtonInput;

@@ -13,6 +13,8 @@ use bevy::math::Vec3;
 use bevy::time::Time;
 use bevy::transform::components::Transform;
 
+use crate::rig::CameraRig;
+
 /// Marker component on the player avatar entity.
 #[derive(Component, Debug, Default, Copy, Clone)]
 pub struct Player;
@@ -36,6 +38,10 @@ pub const PLAYER_SPEED: f32 = 4.0;
 
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut bevy::app::App) {
+        // The rig is created here (not only in the camera plugin) so that the
+        // headless test app, which has no camera, can still drive movement.
+        app.init_resource::<CameraRig>();
+
         // Explicitly ordered: `player_input_intent` must run before
         // `player_move` in the same tick. Without `.chain()` the order is
         // ambiguous, so the idle (zero) intent could overwrite a real one
@@ -45,25 +51,31 @@ impl Plugin for PlayerPlugin {
 }
 
 /// Reads WASD into `MoveIntent` at the sim rate (FixedUpdate).
+///
+/// Movement is **camera-relative**: `W` always walks away from the camera, so
+/// orbiting the rig re-aims the controls the way a third-person game should.
 fn player_input_intent(
     input: Res<ButtonInput<KeyCode>>,
+    rig: Res<CameraRig>,
     mut q: Query<&mut MoveIntent, With<Player>>,
 ) {
-    let mut intent = Vec3::ZERO;
+    let mut axial = 0.0;
     if input.pressed(KeyCode::KeyW) {
-        intent.z -= 1.0;
+        axial += 1.0;
     }
     if input.pressed(KeyCode::KeyS) {
-        intent.z += 1.0;
+        axial -= 1.0;
+    }
+
+    let mut lateral = 0.0;
+    if input.pressed(KeyCode::KeyD) {
+        lateral += 1.0;
     }
     if input.pressed(KeyCode::KeyA) {
-        intent.x -= 1.0;
+        lateral -= 1.0;
     }
-    if input.pressed(KeyCode::KeyD) {
-        intent.x += 1.0;
-    }
-    // Diagonal input is not faster than axial input.
-    let intent = intent.clamp_length_max(1.0);
+
+    let intent = (rig.forward() * axial + rig.right() * lateral).clamp_length_max(1.0);
     for mut move_intent in &mut q {
         move_intent.0 = intent;
     }
